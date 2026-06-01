@@ -1,0 +1,52 @@
+spring:
+  datasource:
+    # NeonDB: jdbc:postgresql://<endpoint>.neon.tech/<dbname>?sslmode=require
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/apex_runner_pro}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:postgres}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      # NeonDB free tier 최대 동시 연결 수에 맞춰 제한
+      maximum-pool-size: ${DB_POOL_SIZE:5}
+      # 0 = 유휴 시 커넥션 전부 반환 → NeonDB cold start(scale-to-zero) 허용
+      minimum-idle: 0
+      connection-timeout: 30000
+      idle-timeout: 30000
+      max-lifetime: 1800000
+      keepalive-time: 0
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        # Hibernate 6 + hibernate-spatial: dialect 자동 감지, 명시 불필요
+        format_sql: true
+    show-sql: false
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+
+# Render가 PORT 환경변수를 자동 주입
+server:
+  port: ${PORT:8080}
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:change-this-secret-key-in-production-min-256-bits}
+    access-token-expiry-seconds: 3600
+    refresh-token-expiry-seconds: 2592000  # 30 days
+  cdn:
+    base-url: ${CDN_BASE_URL:https://cdn.apexrunnerpro.com}
+
+logging:
+  level:
+    com.apexrunner: DEBUG
+    org.springframework.security: INFO
